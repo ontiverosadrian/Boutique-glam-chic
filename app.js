@@ -483,6 +483,25 @@ function renderOrderModalContent() {
     totalContainer.textContent = `$${grandTotal.toFixed(2)}`;
 }
 
+window.confirmCashOrder = async function() {
+    const currentOrder = getSavedOrder();
+    if (currentOrder.length === 0) {
+        alert('Tu pedido está vacío.');
+        return;
+    }
+
+    const address = document.getElementById('shipping-address').value.trim();
+    const phone = document.getElementById('client-phone').value.trim();
+    if (!address || !phone) {
+        alert('Por favor ingresa tu dirección de envío y teléfono antes de confirmar tu pedido.');
+        return;
+    }
+
+    await processOrderWithPaymentMethod('Efectivo / Contra Entrega');
+    document.getElementById('shipping-address').value = '';
+    document.getElementById('client-phone').value = '';
+};
+
 window.openCardModal = function() {
     const currentOrder = getSavedOrder();
     if (currentOrder.length === 0) {
@@ -1529,3 +1548,63 @@ window.closeClientOrderDetailModal = function() {
 };
 
 document.addEventListener('DOMContentLoaded', () => { initializeApp(); });
+
+// --- REGISTRO DE SERVICE WORKER E INSTALACIÓN DE PWA ---
+let deferredInstallPrompt = null;
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+            .then((reg) => console.log('Service Worker registrado:', reg.scope))
+            .catch((err) => console.error('Error al registrar Service Worker:', err));
+    });
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+});
+
+window.triggerPWAInstall = async function() {
+    if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') {
+            deferredInstallPrompt = null;
+        }
+        return;
+    }
+
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const instructions = document.getElementById('install-pwa-instructions');
+    const modal = document.getElementById('install-pwa-modal');
+    if (!instructions || !modal) return;
+
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    if (isStandalone) {
+        instructions.innerHTML = '<p class="font-semibold text-pink-600">¡La aplicación ya está instalada en tu dispositivo!</p>';
+    } else if (isIOS) {
+        instructions.innerHTML = `
+            <p class="font-semibold">Para instalar en iPhone o iPad (Safari):</p>
+            <ol class="list-decimal list-inside space-y-1">
+                <li>Toca el botón <strong>Compartir</strong> en la barra inferior.</li>
+                <li>Selecciona <strong>"Agregar a inicio"</strong>.</li>
+                <li>Toca <strong>"Agregar"</strong> arriba a la derecha.</li>
+            </ol>
+        `;
+    } else {
+        instructions.innerHTML = `
+            <p class="font-semibold">Para instalar en Android o Computadora:</p>
+            <ol class="list-decimal list-inside space-y-1">
+                <li>Abre el menú del navegador (los tres puntos <strong>⋮</strong>).</li>
+                <li>Selecciona <strong>"Instalar aplicación"</strong> o <strong>"Agregar a la pantalla principal"</strong>.</li>
+            </ol>
+        `;
+    }
+    modal.classList.remove('hidden');
+};
+
+window.closeInstallPWAModal = function() {
+    const modal = document.getElementById('install-pwa-modal');
+    if (modal) modal.classList.add('hidden');
+};

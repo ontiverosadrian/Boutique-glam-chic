@@ -1,22 +1,24 @@
 {
   "name": "Boutique Glam Chic",
   "short_name": "Glam Chic",
-  "start_url": "/Boutique-glam-chic/",
-  "scope": "/Boutique-glam-chic/",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#030712",
   "theme_color": "#db2777",
   "description": "Moda y Accesorios Exclusivos",
   "icons": [
     {
-      "src": "/Boutique-glam-chic/images/icon-152.png",
+      "src": "./images/icon-152.png",
       "sizes": "152x152",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
-      "src": "/Boutique-glam-chic/images/icon-192.png",
+      "src": "./images/icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

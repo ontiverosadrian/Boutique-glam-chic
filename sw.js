@@ -1,11 +1,13 @@
-const CACHE_NAME = 'glam-chic-v2';
+const CACHE_NAME = 'glam-chic-v3';
 const assetsToCache = [
-  '/',
-  '/index.html',
-  '/app.js'
+  './',
+  './index.html',
+  './app.js',
+  './manifest.json',
+  './images/icon-152.png',
+  './images/icon-192.png'
 ];
 
-// Instalación del Service Worker
 self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(CACHE_NAME).then((cache) => {
@@ -15,7 +17,6 @@ self.addEventListener('install', (event) => {
     self.skipWaiting();
 });
 
-// Activación
 self.addEventListener('activate', (event) => {
     event.waitUntil(
         caches.keys().then((keys) => {
@@ -31,19 +32,17 @@ self.addEventListener('activate', (event) => {
     self.clientsClaim();
 });
 
-// Intercepción de solicitudes (Estrategia segura: solo cachear recursos locales)
 self.addEventListener('fetch', (event) => {
     const url = new URL(event.request.url);
-    
-    // Ignorar solicitudes externas (como CDNs de Tailwind o fuentes) para evitar errores de CORS
     if (url.origin !== location.origin) {
         return;
     }
-
     event.respondWith(
         caches.match(event.request).then((cachedResponse) => {
             return cachedResponse || fetch(event.request).catch(() => {
-                // Si falla la red y es una página, puedes retornar index.html opcionalmente
+                if (event.request.mode === 'navigate') {
+                    return caches.match('./index.html');
+                }
             });
         })
     );
